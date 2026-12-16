@@ -8,6 +8,7 @@ class todo(Base):
     id: Mapped[int] = mapped_column(Integer,primary_key=True, index=True,unique= True, nullable=False)
     name: Mapped[str] = mapped_column(String(50),nullable=False)
     description: Mapped[str] = mapped_column(String(100),nullable=False)
+    user_id: Mapped[int] = mapped_column(Integer,nullable=False)
 
 #user db models
 class user(Base):

@@ -11,7 +11,6 @@ class TodoCreateResponse(Todo):
     model_config=ConfigDict(from_attributes=True)
     id: int
 
-
 class user(BaseModel):
     username:str = Field(min_length=1, max_length=50)
     email:EmailStr = Field(min_length=1, max_length=50)

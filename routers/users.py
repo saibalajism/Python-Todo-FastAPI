@@ -19,6 +19,7 @@ from auth import (
     verify_access_token,
     verify_password,
     password_hash,
+    current_user,
 )
 router=APIRouter()
 
@@ -48,7 +49,7 @@ async def createUser(user:userCreate, db: Annotated[AsyncSession, Depends(get_db
 
 
 @router.post("/token", response_model=Token)
-async def login_access_token(form_data:Annotated[OAuth2PasswordRequestForm, Depends()], db: Annotated[AsyncSession, Depends(get_db)]):
+async def login_access_token(form_data:Annotated[OAuth2PasswordRequestForm, Depends()],db: Annotated[AsyncSession, Depends(get_db)]):
    result = await db.execute(select(database_models.user).where(func.lower(database_models.user.email)==form_data.username.lower()))
    user= result.scalar()
    if not user or not verify_password(form_data.password,user.password):
@@ -60,18 +61,7 @@ async def login_access_token(form_data:Annotated[OAuth2PasswordRequestForm, Depe
 
 
 @router.get("/me", response_model=userCreatePrivateResponse)
-async def get_current_user(token:Annotated[str,Depends(oauth2_Scheme)], db: Annotated[AsyncSession, Depends(get_db)]):
-   user_id= verify_access_token(token)
-   if user_id is None:
-      raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid or expired tokens", headers={"www-Authenticate":"Bearer"})
-   try:
-      user_id_int=int(user_id)
-   except (TypeError, ValueError):
-      raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid or expired token", headers={"www-Authenticate":"Bearer"})
-   result= await db.execute(select(database_models.user).where(database_models.user.id== user_id_int))
-   user= result.scalar()
-   if not user:
-      raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="user not found", headers={"www-Authenticate":"Bearer"})
-   return user
+async def get_current_user(currentUser: current_user):
+   return currentUser
 
       
