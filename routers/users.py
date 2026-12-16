@@ -57,4 +57,21 @@ async def login_access_token(form_data:Annotated[OAuth2PasswordRequestForm, Depe
    access_token= create_access_token(data={"sub":str(user.id)}, expires_delta=access_token_expires)
 
    return Token(access_token=access_token, token_type="Bearer")
+
+
+@router.get("/me", response_model=userCreatePrivateResponse)
+async def get_current_user(token:Annotated[str,Depends(oauth2_Scheme)], db: Annotated[AsyncSession, Depends(get_db)]):
+   user_id= verify_access_token(token)
+   if user_id is None:
+      raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid or expired tokens", headers={"www-Authenticate":"Bearer"})
+   try:
+      user_id_int=int(user_id)
+   except (TypeError, ValueError):
+      raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid or expired token", headers={"www-Authenticate":"Bearer"})
+   result= await db.execute(select(database_models.user).where(database_models.user.id== user_id_int))
+   user= result.scalar()
+   if not user:
+      raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="user not found", headers={"www-Authenticate":"Bearer"})
+   return user
+
       

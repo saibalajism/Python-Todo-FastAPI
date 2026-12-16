@@ -9,7 +9,7 @@ from config import settings
 
 password_hash= PasswordHash.recommended()
 
-oauth2_Scheme= OAuth2PasswordBearer(tokenUrl="/users/token")
+oauth2_Scheme= OAuth2PasswordBearer(tokenUrl="/user/token")
 
 
 # Password Hashing
@@ -23,7 +23,7 @@ def verify_password(plain_password:str, hashed_password:str)-> bool:
 
 
 #JWT Token Generation
-def create_access_token(data:dict, expires_delta:timedelta |None= None)->str:
+def create_access_token(data:dict, expires_delta:timedelta | None = None)->str:
     """create a jwt access token"""
     toEncode=data.copy()
     if expires_delta:
@@ -41,4 +41,4 @@ def verify_access_token(token:str)-> str|None:
     except jwt.InvalidTokenError:
         return None
     else:
-        payload.get("sub")
+        return payload.get("sub")
